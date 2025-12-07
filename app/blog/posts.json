@@ -1,6 +1,12 @@
 {
   "posts": [
     {
+      "id": "bus-fare-2",
+      "date": "December 06, 2025",
+      "volume": 2,
+      "title": "Bus Fare 2, December 06"
+    },
+    {
       "id": "finance-template",
       "date": "November 19, 2025",
       "volume": 2,
