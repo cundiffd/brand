@@ -1,4 +1,0 @@
-export const metadata = {
-	title: "Shift of the Year",
-	description: "I reflect on a good shift."
-};
