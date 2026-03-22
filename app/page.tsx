@@ -111,13 +111,6 @@ export default function Landing() {
           <Text>You can learn the technique,</Text>
           <Text>But true passion is cultivated through</Text>
           <Text>Dedication, love, pride and respect in your work.</Text>
-
-          <Link href="/university" target="_blank" className="mt-4">
-            <Button className="text-xs md:text-base bg-button-primary hover:bg-button-primary-hover active:bg-button-primary-active font-bold space-x-4">
-              <span>University: Enroll for Spring 2026</span>
-              <Icon vector="north_east" size={24} />
-            </Button>
-          </Link>
         </Container>
       </View>
       <View className="py-16" direction="column" align="center" innerClassName="md:max-w-1/2" gap={96}>

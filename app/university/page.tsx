@@ -10,9 +10,6 @@ export default function University() {
   return (
     <Page>
       <View direction="column" innerClassName="py-32 md:py-64 h-full relative !gap-8 md:!gap-0" justify="center">
-        <Tag className="text-xs md:text-sm self-center md:self-auto">
-          Spring 2026<span className="mx-2">·</span>Enrollment now open
-        </Tag>
         <Text>
           <span className="-ml-1 md:-ml-3 text-5xl md:text-display font-graduate font-bold uppercase whitespace-nowrap">
             <span className="tracking-wider">
