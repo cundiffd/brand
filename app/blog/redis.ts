@@ -7,8 +7,8 @@ if (!process.env.UPSTASH_REDIS_REST_TOKEN) {
 }
 
 const redis = new Redis({
-  url: "https://regular-halibut-27863.upstash.io",
-  token: process.env.UPSTASH_REDIS_REST_TOKEN
+  url: "https://central-ladybug-217062.upstash.io",
+  token: process.env.UPSTASH_REDIS_REST_TOKEN,
 });
 
 export default redis;
