@@ -6,7 +6,9 @@ import useSWR from "swr";
 import { Post } from "../../get-posts";
 import { Link } from "@dakarai/components/link";
 
-type SortSetting = ["date" | "views", "desc" | "asc"];
+import Image from "next/image";
+
+type SortSetting = ["date", "desc" | "asc"];
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
@@ -14,86 +16,94 @@ export function Posts({ volume, posts: initialPosts }) {
   const [sort, setSort] = useState<SortSetting>(["date", "desc"]);
   const { data } = useSWR(`/api/posts?volume=${volume}`, fetcher, {
     fallbackData: initialPosts,
-    refreshInterval: 5000
+    refreshInterval: 5000,
   });
 
   function sortDate() {
-    setSort((sort) => ["date", sort[0] !== "date" || sort[1] === "asc" ? "desc" : "asc"]);
-  }
-
-  function sortViews() {
-    setSort((sort) => [
-      sort[0] === "views" && sort[1] === "asc" ? "date" : "views",
-      sort[0] !== "views" ? "desc" : sort[1] === "asc" ? "desc" : "asc"
-    ]);
+    setSort(([, dir]) => ["date", dir === "desc" ? "asc" : "desc"]);
   }
 
   const posts = Array.isArray(data) ? data : initialPosts;
 
   return (
     <Suspense fallback={null}>
-      <main className="max-w-2xl font-mono m-auto mb-10 text-sm">
-        <header className="px-4 text-gray-500 dark:text-gray-600 flex items-center text-xs">
+      <main className="max-w-5xl min-h-screen font-mono m-auto mb-10 text-sm px-4">
+        <header className="mb-6 flex items-center justify-between text-xs text-gray-500 dark:text-gray-600">
+          <div className="flex items-center gap-4">
+            <Link
+              href="/blog"
+              aria-label="Back to blog"
+              className="transition-colors hover:text-gray-700 dark:hover:text-gray-400"
+            >
+              ← blog
+            </Link>
+            <span className="text-gray-400 dark:text-gray-700">/</span>
+            <span>volume {volume}</span>
+          </div>
           <button
             onClick={sortDate}
-            className={`w-12 h-9 text-left  ${sort[0] === "date" && sort[1] !== "desc" ? "text-gray-700 dark:text-gray-400" : ""}`}
+            className="h-9 text-left transition-colors hover:text-gray-700 dark:hover:text-gray-400"
           >
             date
-            {sort[0] === "date" && sort[1] === "asc" && "↑"}
+            <span className="ml-1 inline-block w-3">
+              {sort[1] === "asc" ? "↑" : "↓"}
+            </span>
           </button>
-          <span className="grow pl-2">title</span>
         </header>
-        <List posts={posts} sort={sort} />
+
+        <Grid posts={posts} sort={sort} />
       </main>
     </Suspense>
   );
 }
 
-function List({ posts, sort }) {
-  const postsArray = Array.isArray(posts) ? posts : [];
-
+function Grid({ posts, sort }: { posts: Post[]; sort: SortSetting }) {
   const sortedPosts = useMemo(() => {
+    const arr = Array.isArray(posts) ? posts : [];
     const [sortKey, sortDirection] = sort;
-    return [...postsArray].sort((a, b) => {
-      if (sortKey === "date") {
-        return sortDirection === "desc"
-          ? new Date(b.date).getTime() - new Date(a.date).getTime()
-          : new Date(a.date).getTime() - new Date(b.date).getTime();
-      } else {
-        return sortDirection === "desc" ? b.views - a.views : a.views - b.views;
-      }
+
+    return [...arr].sort((a, b) => {
+      const diff = new Date(a.date).getTime() - new Date(b.date).getTime();
+      return sortKey === "date" && sortDirection === "asc" ? diff : -diff;
     });
-  }, [postsArray, sort]);
+  }, [posts, sort]);
 
   return (
-    <ul className="rounded-xl overflow-hidden border border-gray-200 dark:border-[#313131]">
-      {sortedPosts.map((post: Post, i: number) => {
-        const year = getYear(post.date);
-        const firstOfYear = !sortedPosts[i - 1] || getYear(sortedPosts[i - 1].date) !== year;
-        const lastOfYear = !sortedPosts[i + 1] || getYear(sortedPosts[i + 1].date) !== year;
-
-        return (
-          <li key={post.id}>
-            <Link href={`/blog/post/${post.id}`}>
-              <span
-                className={`flex px-4 transition-[background-color] !border-t-0 hover:bg-gray-100 dark:hover:bg-[#0A0A0A] active:bg-gray-200 dark:active:bg-[#1A1A1A] border-y border-gray-200 dark:border-[#313131]
-                ${lastOfYear ? "border-b-0" : ""}
-              `}
-              >
-                <span className={`py-3 flex grow items-center ${!firstOfYear ? "ml-14" : ""}`}>
-                  {firstOfYear && <span className="w-14 inline-block self-start shrink-0 text-gray-500 dark:text-gray-500">{year}</span>}
-
-                  <span className="grow dark:text-gray-100">{post.title}</span>
-                </span>
+    <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 md:grid-cols-3">
+      {sortedPosts.map((post: Post) => (
+        <Link key={post.id} href={`/blog/post/${post.id}`} target="_blank">
+          <div className="flex flex-col gap-4">
+            <div className="relative w-full aspect-square overflow-hidden rounded-xl">
+              <Image
+                src={post.thumbnail || "/thumbnail.jpg"}
+                alt={post.title}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, 33vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-xl font-bold dark:text-gray-100">
+                {post.title}
               </span>
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
+              <time
+                dateTime={new Date(post.date).toISOString()}
+                className="text-xs text-gray-500 dark:text-gray-600"
+              >
+                {formatDate(post.date)}
+              </time>
+            </div>
+          </div>
+        </Link>
+      ))}
+    </div>
   );
 }
 
-function getYear(date: string) {
-  return new Date(date).getFullYear();
+function formatDate(date: string) {
+  return new Date(date).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
 }
